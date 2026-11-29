@@ -1,3 +1,7 @@
+.bsp
+.idea
+target
+
 *.class
 *.tasty
 *.log
