@@ -32,9 +32,10 @@ By default, Windows 10 and Windows 11 play system audio through only **one outpu
 - **JDK**: **Java 25 (JDK 25 LTS)**
 - **Build Tool**: **sbt** (`2.1.1`, as defined in `project/build.properties`) or **IntelliJ IDEA** with the Scala plugin
 
-### Current Stack (`AR-001` – `AR-002`)
+### Current Stack (`AR-001` – `AR-003`)
 - **Language**: Scala `3.10.1` (compiled with `-no-indent`)
 - **Effect Runtime**: Cats Effect `3.7.1`
+- **Logging**: `log4cats-slf4j` `2.8.0` + `logback-classic` `1.5.38` (`logback.xml` color-coded console for dev; `logback-prod.xml` async rolling file via `LOG_DIR` / `LOG_LEVEL` for prod)
 - **Configuration**: Typesafe Config (`src/main/resources/application.conf` loaded via `app.AppConfig`, with `storage.data-dir = ".temp"` git-ignored for local development)
 - **UI**: Direct JavaFX `25` (`win` classifier) + AtlantaFX `2.1.0` + Ikonli Fluent UI `12.4.0`
 
@@ -152,4 +153,4 @@ To crush $L_{\text{pipe}}$ down to **~5–10 ms** (far below the ~40–45 ms ITU
   - Represented by a single immutable Scala 3 root `case class` (`RuntimeSettings`, updated purely via `.copy(...)`, encoded/decoded with **Circe**).
   - Held in memory via Cats Effect `Ref[IO, RuntimeSettings]` with a single serialized writer fiber (`Mutex`).
   - Persisted via all-or-nothing atomic commits (`<file>.tmp` → `FileChannel.force(true)` `fsync` → `Files.move(..., ATOMIC_MOVE, REPLACE_EXISTING)`), ensuring any crash always falls back cleanly to the last committed snapshot; missing or deleted file cleanly initializes as a first-time start.
-- **Asynchronous Dual Logging (`<data-dir>/logs/` + Console)**: Non-blocking `log4cats-slf4j` + Logback `AsyncAppender` wrapping a size- and retention-capped `RollingFileAppender`, flushed cleanly via Cats Effect `Resource` on shutdown.
+- **Environment-Driven Logging (Dev Console / Prod Async Rolling Files)**: Non-blocking `log4cats-slf4j` (Cats Effect `IO`) and SLF4J (JavaFX UI) backed by standalone Logback XML configs controlled via `LOG_DIR` and `LOG_LEVEL` — `logback.xml` (color-coded Console in development) and `logback-prod.xml` (`AsyncAppender` wrapping a size- and retention-capped `RollingFileAppender`, flushed cleanly on JVM exit via Logback's `DefaultShutdownHook`).

@@ -14,7 +14,7 @@
 | :---: | :--- | :--- | :--- | :---: | :--- |
 | ✅ | [AR-001](#ar-001-base-project-scaffold) | Base Project Scaffold | Setup / JVM | `P0 - Critical` | Initial `build.sbt`, `Main`, `AppConfig`, `MainWindow` |
 | ✅ | [AR-002](#ar-002-static-app-config-and-dev-temp-directory) | Static App Config & `.temp` Dev Directory | Config / Setup | `P0 - Critical` | `application.conf`, `AppConfig`, `Dimension`, `.gitignore` |
-| ⬜ | [AR-003](#ar-003-async-dual-logging-console-and-rolling-files) | Async Dual Logging (Console & Rolling Files) | Logging / JVM | `P0 - Critical` | `log4cats`, Logback `AsyncAppender`, `<data-dir>/logs/` |
+| ✅ | [AR-003](#ar-003-async-dual-logging-console-and-rolling-files) | Logging Setup (Dev Console & Prod Async Rolling Files) | Logging / JVM | `P0 - Critical` | `log4cats-slf4j`, `logback-classic`, `logback.xml`, `logback-prod.xml` |
 | ⬜ | [AR-004](#ar-004-thread-safe-runtime-json-db-with-circe) | Thread-Safe Runtime JSON DB with Circe | Settings / JVM | `P0 - Critical` | Immutable `RuntimeSettings`, `Ref`, atomic commit `.tmp` → `fsync` → move |
 | ⬜ | [AR-005](#ar-005-dev-environment-setup-rust-and-windows-linker) | Dev Environment Setup (Rust & Windows Linker) | Setup / Tooling | `P0 - Critical` | Install `rustup`/`cargo` & MSVC/GNU linker, verify native build |
 | ⬜ | [AR-006](#ar-006-native-rust-crate-and-java-25-ffm-bridge) | Native Rust Crate & Java 25 FFM Bridge | Native / FFM | `P0 - Critical` | `native/` DLL scaffold, C-ABI hello-world, `bridge/` `Resource` |
@@ -66,13 +66,13 @@
 ---
 
 ### AR-003: Async Dual Logging Console and Rolling Files
-- **Status**: `⬜ Remaining` · **Priority**: `P0 - Critical` · **Area**: Logging / JVM · **Dependencies**: `AR-002`
-- **Summary**: Set up non-blocking asynchronous logging outputting simultaneously to Console and size/history-capped rolling files inside `<data-dir>/logs/` (`.temp/logs/` in dev) without impacting UI or audio performance.
-- **PR Scope**: `build.sbt` (`log4cats-slf4j`, `logback-classic`), `src/main/scala/logging/LoggingSetup.scala`.
+- **Status**: `✅ Done` · **Priority**: `P0 - Critical` · **Area**: Logging / JVM · **Dependencies**: `AR-002`
+- **Summary**: Set up standalone, environment-driven logging using `log4cats-slf4j` (Cats Effect `IO`) and SLF4J (JavaFX UI) backed by Logback: color-coded Console output for development (`logback.xml`) and non-blocking `AsyncAppender` size/time-capped rolling file output for production (`logback-prod.xml`).
+- **PR Scope**: `build.sbt` (`log4cats-slf4j`, `logback-classic`, `run / fork := true`), `src/main/resources/logback.xml`, `src/main/resources/logback-prod.xml`, `src/main/scala/app/Main.scala`, `src/main/scala/app/ui/MainWindow.scala`.
 - **Acceptance Criteria**:
-  - [ ] Log directory is derived dynamically from `AppConfig.storage.dataDir` (changing `data-dir` redirects logs automatically).
-  - [ ] File logging uses Logback `AsyncAppender` wrapping a `RollingFileAppender` with max file size and retention cap.
-  - [ ] Console and file both receive formatted logs; `Resource` finalizer flushes and stops async appenders cleanly on exit.
+  - [x] Standalone `logback.xml` (dev Console) and `logback-prod.xml` (prod `ASYNC_FILE`) are decoupled from `AppConfig` and configured via `LOG_DIR` (default `.temp/logs`) and `LOG_LEVEL` (default `INFO`).
+  - [x] Production file logging uses Logback `AsyncAppender` (`neverBlock=true`, `discardingThreshold=0`) wrapping a `RollingFileAppender` (`SizeAndTimeBasedRollingPolicy`: `5MB` max file size, `7` days history, `50MB` total cap).
+  - [x] Built-in `<shutdownHook class="ch.qos.logback.core.hook.DefaultShutdownHook"/>` with `run / fork := true` flushes async appenders cleanly on JVM exit; symmetric loggers wired in `Main` (`Slf4jLogger.getLogger[IO]`) and `MainWindow` (`LoggerFactory.getLogger(getClass)`).
 
 ---
 
