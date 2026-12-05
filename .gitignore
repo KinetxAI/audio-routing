@@ -1,6 +1,7 @@
 .agents
 .bsp
 .idea
+.temp
 target
 
 *.class

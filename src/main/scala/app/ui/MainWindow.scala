@@ -1,6 +1,6 @@
 package app.ui
 
-import app.AppConfig
+import app.AppConfig.UIConfig
 import atlantafx.base.theme.{PrimerDark, Styles}
 import cats.effect.std.Dispatcher
 import cats.effect.{Deferred, IO, Resource}
@@ -13,7 +13,7 @@ import javafx.stage.Stage
 
 import scala.util.control.NonFatal
 
-class MainWindow(config: AppConfig) {
+class MainWindow(config: UIConfig) {
 
   def run(): IO[Unit] =
     Dispatcher.parallel[IO].use { dispatcher =>
@@ -35,10 +35,10 @@ class MainWindow(config: AppConfig) {
           Application.setUserAgentStylesheet(PrimerDark().getUserAgentStylesheet)
 
           val stage = Stage()
-          stage.setTitle(config.stageConfig.title)
+          stage.setTitle(config.stageTitle)
           stage.setScene(createScene())
-          stage.setMinWidth(config.stageConfig.minWidth)
-          stage.setMinHeight(config.stageConfig.minHeight)
+          stage.setMinWidth(config.stageMinDim.width)
+          stage.setMinHeight(config.stageMinDim.height)
           stage.centerOnScreen()
 
           stage.setOnCloseRequest { _ =>
@@ -63,6 +63,6 @@ class MainWindow(config: AppConfig) {
     val root = StackPane(label)
     root.setAlignment(Pos.CENTER)
 
-    Scene(root, 800, 520)
+    Scene(root, config.sceneDefaultDim.width, config.sceneDefaultDim.height)
   }
 }
