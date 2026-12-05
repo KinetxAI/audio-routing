@@ -10,10 +10,13 @@ import javafx.scene.Scene
 import javafx.scene.control.Label
 import javafx.scene.layout.StackPane
 import javafx.stage.Stage
+import org.slf4j.LoggerFactory
 
 import scala.util.control.NonFatal
 
 class MainWindow(config: UIConfig) {
+
+  private val logger = LoggerFactory.getLogger(getClass)
 
   def run(): IO[Unit] =
     Dispatcher.parallel[IO].use { dispatcher =>
@@ -42,19 +45,26 @@ class MainWindow(config: UIConfig) {
           stage.centerOnScreen()
 
           stage.setOnCloseRequest { _ =>
+            logger.info("Close requested on main window")
             dispatcher.unsafeRunAndForget(closeSignal.complete(()).void)
           }
 
           stage.show()
+          logger.info("Main window started")
           cb(Right(()))
         } catch {
-          case NonFatal(t) => cb(Left(t))
+          case NonFatal(t) =>
+            logger.error("Failed to start JavaFX main window", t)
+            cb(Left(t))
         }
       })
     }
 
   private def stopPlatform: IO[Unit] =
-    IO.blocking(Platform.exit())
+    IO.blocking {
+      Platform.exit()
+      logger.info("JavaFX platform stopped")
+    }
 
   private def createScene(): Scene = {
     val label = Label("Coming Soon")

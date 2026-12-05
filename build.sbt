@@ -5,6 +5,7 @@ lazy val root = (project in file("."))
     organization := "io.github.kinetxai"
   )
   .settings(
+    run / fork := true,
     scalacOptions ++= Seq(
       "-no-indent"
     )
@@ -13,6 +14,9 @@ lazy val root = (project in file("."))
     libraryDependencies ++= Seq(
       // cats-effect
       "org.typelevel" %% "cats-effect" % "3.7.1",
+      // logging
+      "org.typelevel" %% "log4cats-slf4j" % "2.8.0",
+      "ch.qos.logback" % "logback-classic" % "1.5.38",
       // config
       "com.typesafe" % "config" % "1.4.3",
       // javafx (windows)
