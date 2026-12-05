@@ -8,6 +8,6 @@ object Main extends IOApp {
   def run(args: List[String]): IO[ExitCode] =
     for {
       config <- AppConfig.load
-      _ <- MainWindow(config).run()
+      _ <- MainWindow(config.uiConfig).run()
     } yield ExitCode.Success
 }
