@@ -32,10 +32,10 @@ By default, Windows 10 and Windows 11 play system audio through only **one outpu
 - **JDK**: **Java 25 (JDK 25 LTS)**
 - **Build Tool**: **sbt** (`2.1.1`, as defined in `project/build.properties`) or **IntelliJ IDEA** with the Scala plugin
 
-### Current Stack (Scaffolded in `AR-001`)
+### Current Stack (`AR-001` – `AR-002`)
 - **Language**: Scala `3.10.1` (compiled with `-no-indent`)
 - **Effect Runtime**: Cats Effect `3.7.1`
-- **Configuration**: Typesafe Config (`application.conf`)
+- **Configuration**: Typesafe Config (`src/main/resources/application.conf` loaded via `app.AppConfig`, with `storage.data-dir = ".temp"` git-ignored for local development)
 - **UI**: Direct JavaFX `25` (`win` classifier) + AtlantaFX `2.1.0` + Ikonli Fluent UI `12.4.0`
 
 ### Clone & Run (Current Base Application)
@@ -46,7 +46,7 @@ sbt compile
 sbt run
 ```
 
-This currently builds and launches the base JavaFX 25 desktop window managed by Cats Effect `Resource` + `Dispatcher[IO]`.
+This currently builds and launches the base JavaFX 25 desktop window configured from `application.conf` and managed by Cats Effect `Resource` + `Dispatcher[IO]`.
 
 ---
 

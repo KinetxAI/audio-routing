@@ -13,7 +13,7 @@
 | Done | Ticket | Title | Area | Priority | PR Scope |
 | :---: | :--- | :--- | :--- | :---: | :--- |
 | ✅ | [AR-001](#ar-001-base-project-scaffold) | Base Project Scaffold | Setup / JVM | `P0 - Critical` | Initial `build.sbt`, `Main`, `AppConfig`, `MainWindow` |
-| ⬜ | [AR-002](#ar-002-static-app-config-and-dev-temp-directory) | Static App Config & `.temp` Dev Directory | Config / Setup | `P0 - Critical` | `application.conf`, `AppConfig`, `.gitignore` |
+| ✅ | [AR-002](#ar-002-static-app-config-and-dev-temp-directory) | Static App Config & `.temp` Dev Directory | Config / Setup | `P0 - Critical` | `application.conf`, `AppConfig`, `Dimension`, `.gitignore` |
 | ⬜ | [AR-003](#ar-003-async-dual-logging-console-and-rolling-files) | Async Dual Logging (Console & Rolling Files) | Logging / JVM | `P0 - Critical` | `log4cats`, Logback `AsyncAppender`, `<data-dir>/logs/` |
 | ⬜ | [AR-004](#ar-004-thread-safe-runtime-json-db-with-circe) | Thread-Safe Runtime JSON DB with Circe | Settings / JVM | `P0 - Critical` | Immutable `RuntimeSettings`, `Ref`, atomic commit `.tmp` → `fsync` → move |
 | ⬜ | [AR-005](#ar-005-dev-environment-setup-rust-and-windows-linker) | Dev Environment Setup (Rust & Windows Linker) | Setup / Tooling | `P0 - Critical` | Install `rustup`/`cargo` & MSVC/GNU linker, verify native build |
@@ -55,13 +55,13 @@
 ---
 
 ### AR-002: Static App Config and Dev Temp Directory
-- **Status**: `⬜ Remaining` · **Priority**: `P0 - Critical` · **Area**: Config / Setup · **Dependencies**: `AR-001`
-- **Summary**: Centralize all static build-time / ship-time defaults (both frontend UI and backend audio/sync tuning constants) in `src/main/resources/application.conf`, including a single configurable `storage.data-dir` path pointing to `.temp` during development.
-- **PR Scope**: `src/main/resources/application.conf`, `src/main/scala/app/AppConfig.scala`, `.gitignore`.
+- **Status**: `✅ Done` · **Priority**: `P0 - Critical` · **Area**: Config / Setup · **Dependencies**: `AR-001`
+- **Summary**: Establish feature-scoped static build-time / ship-time configuration in `src/main/resources/application.conf` (UI dimensions and a single configurable `storage.data-dir` path pointing to `.temp` during development; future feature sections are added incrementally in their respective tickets).
+- **PR Scope**: `src/main/resources/application.conf`, `src/main/scala/app/AppConfig.scala`, `src/main/scala/app/model/Dimension.scala`, `src/main/scala/app/Main.scala`, `src/main/scala/app/ui/MainWindow.scala`, `.gitignore`.
 - **Acceptance Criteria**:
-  - [ ] `application.conf` defines `storage.data-dir = ".temp"` (plus settings filename & logs subfolder), UI defaults, logging defaults, and audio/sync tuning constants (Bluetooth fallback latency, hysteresis thresholds, telemetry interval, ASRC bounds).
-  - [ ] `AppConfig.load` parses all sections cleanly into immutable Scala 3 case classes.
-  - [ ] `.temp` is added to `.gitignore` so dev runtime files never pollute git status.
+  - [x] `application.conf` defines `storage.data-dir = ".temp"` and UI stage/scene dimension defaults.
+  - [x] `AppConfig.load` parses `ui` (`UIConfig`) and `storage` (`StorageConfig`) concurrently via `parMapN` and passes scoped config slices (`config.uiConfig`).
+  - [x] `.temp` is added to `.gitignore` so dev runtime files never pollute git status.
 
 ---
 
